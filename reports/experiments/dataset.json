@@ -1,0 +1,33 @@
+{
+  "rows": {
+    "users": 320,
+    "items": 60,
+    "social": 971,
+    "inter": 5290,
+    "texts": 900,
+    "context": 5290
+  },
+  "labels": {
+    "privacy": 140,
+    "abuse": 170,
+    "ad": 190,
+    "normal": 400
+  },
+  "label_source": {
+    "groupA": 824,
+    "groupB": 76
+  },
+  "noise_flags": 264,
+  "limitation": "No paired independent annotations: Cohen kappa cannot be calculated from label_source. is_noise marks sampled rows, not injected misclicks.",
+  "sha256": {
+    "context.csv": "67708ff7f4120ab428987fe3d02fad854794716631f2e0b43dbcf677c5cf4196",
+    "interactions.csv": "86c6c97d1f36d96a02ba6bc39996f5c75fae86b569fe4a3b950b5ecccc2da360",
+    "items.csv": "63cf5fabc55de74fe306e033009056f263b8550a2b540b8ad31dad13d4740bc0",
+    "social.csv": "86d9cfbc2f4819fc5532a7779cef3a5369246e7dde2675358f1fdd34da958392",
+    "texts.csv": "850f763e6ab38ba1f661aec85151ae0f9a98d7b53953feb1e50211d5163d1815",
+    "users.csv": "993e92ec47922f6ab0e39e4cb3769000499f8d641f027276cb15776b470d5341"
+  },
+  "python": "3.12.16 (main, Dec  8 2026, 22:33:02) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.5",
+  "platform": "Windows-11-10.0.26300-SP0"
+}
