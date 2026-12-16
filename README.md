@@ -1,61 +1,56 @@
-# 校园社群大模型推荐与内容审核平台（课程综合项目基线代码）
+# 校园社群推荐与内容审核
 
-本代码包是《人工智能》课程综合项目的**起点工程**：可以离线跑通，但故意留了若干与注释不一致的实现，
-需要两人一组在两周内完成功能完善、算法超参数实验与大模型模块改造，并据此撰写实验报告。
+人工智能课程综合项目，基于教师提供的校园社群工程实现。
 
-## 1. 环境
+## 运行
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt      # 仅 numpy / fastapi / uvicorn
+Python 3.12。
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python run.py
 ```
 
-大模型后端默认 `mock`（纯离线规则实现），无 GPU、无网络也能跑通全部流程。
-接入国内开源大模型时改环境变量即可，代码无需改动：
+访问 http://127.0.0.1:8000 ，演示用户为 `u0001` 至 `u0320`。默认离线规则审核。
 
-```bash
-# 本地 vLLM 部署 Qwen2.5-7B-Instruct
-export LLM_BACKEND=local LLM_BASE_URL=http://127.0.0.1:8000/v1 LLM_MODEL=Qwen2.5-7B-Instruct
+本机已配置官方DeepSeek的Claude客户端时，可复用配置：
 
-# 本地 Ollama
-export LLM_BACKEND=ollama LLM_MODEL=qwen2.5:7b
-
-# 阿里云百炼（Qwen 系列，OpenAI 兼容模式）
-export LLM_BACKEND=dashscope LLM_API_KEY=sk-xxx
-
-# DeepSeek（开源权重 + 官方 API）
-export LLM_BACKEND=deepseek LLM_API_KEY=sk-xxx
-
-# 智谱 GLM 系列
-export LLM_BACKEND=zhipu LLM_API_KEY=sk-xxx
+```powershell
+python run.py --deepseek
 ```
 
-## 2. 一键复现
+其他电脑使用环境变量配置，示例见 `.env.example`。密钥不写入仓库。
 
-```bash
-python scripts/gen_data.py                 # 生成 D1/D2/D3 数据集到 data/
-python ml/train.py --all                   # 跑全部基线, 结果写入 reports/
-python app/main.py                         # 打开 http://127.0.0.1:8000
+## 实验与测试
+
+```powershell
+python scripts/experiments.py
+python -m pytest tests -q
 ```
 
-## 3. 目录
+真实模型评估需先设置 `LLM_BACKEND`、`LLM_API_KEY`、`LLM_MODEL`，再运行：
 
-```
-ml/data.py          数据加载、矩阵构建、切分
-ml/supervised.py    逻辑回归 / KNN / 高斯朴素贝叶斯 / CART 决策树
-ml/cluster.py       K-Means 与轮廓系数
-ml/recommend.py     Popularity / ItemKNN / MF / SocialMF 与 P@K、R@K、冷启动指标
-ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
-ml/train.py         基线实验入口
-app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
-app/static/         前端页面
-scripts/gen_data.py 数据生成
-reports/            基线实验结果（JSON + Markdown）
-docs/实验任务书.md   任务书源文件
+```powershell
+python scripts/experiments.py --only llm --live
 ```
 
-## 4. 注意
+单独复现实验可使用 `--only supervised`、`cluster`、`recommend` 或 `performance`。默认实验不访问在线模型。
 
-- 报告中出现的每个数字，都应能由 `reports/` 下对应脚本与随机种子复现。
-- 代码中若干处实现与注释不一致，属于项目任务的一部分，请自行定位并在报告中说明修正依据。
-- 本项目数据全部由 `scripts/gen_data.py` 合成，禁止替换为公开数据集冒充自建数据。
+## 目录
+
+- `ml/`：分类、聚类、推荐、审核接口
+- `app/`：Web页面与服务
+- `data/`：教师合成数据
+- `baseline/`：原始算法、教师结果
+- `reports/baseline/`：本机复现的基线
+- `reports/experiments/`：调参日志、对比结果、曲线和划分文件
+- `tests/`：算法性质、异常降级和接口测试
+- `docs/修改记录.md`：缺陷、修正及评估口径
+
+## 当前结果
+
+- 逻辑回归：测试集Macro-F1约0.9216，固定分层划分，测试集不参与调参。
+- SocialMF冷启动P@10：原版0.01，修正后0.03；组合方案0.02，整体P@10约0.2128。
+- DeepSeek：40条分层合成样本，Accuracy为0.975，实际调用40条，无降级。
+
+完整结果以JSON为准。预置数据和随机种子不变时可复现算法指标；耗时取决于机器环境。
