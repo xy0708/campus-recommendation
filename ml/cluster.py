@@ -2,21 +2,28 @@
 import numpy as np
 
 
-def kmeans(X, k, seed=42, iters=100):
+def kmeans(X, k, seed=42, iters=100, history=None):
     """标准 K-Means: 随机选点初始化 + 最近质心分配 + 质心更新。"""
     rng = np.random.default_rng(seed)
     X = np.asarray(X, dtype=np.float64)
     C = X[rng.choice(len(X), k, replace=False)].copy()
-    labels = np.zeros(len(X), dtype=int)
+    if k < 2 or k > len(X):
+        raise ValueError('k must be between 2 and n_samples')
+    labels = None
     for _ in range(iters):
         d = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)
         new = d.argmin(axis=1)
-        if np.array_equal(new, labels):
-            break
+        stable = labels is not None and np.array_equal(new, labels)
         labels = new
         for j in range(k):
             if (labels == j).any():
                 C[j] = X[labels == j].mean(axis=0)
+            else:
+                C[j] = X[np.min(d, axis=1).argmax()]
+        if history is not None:
+            history.append(float(((X - C[labels]) ** 2).sum()))
+        if stable:
+            break
     inertia = ((X - C[labels]) ** 2).sum()
     return labels, C, inertia
 
@@ -43,5 +50,8 @@ def silhouette(X, labels):
 
 def choose_k(X, ks=(2, 3, 4, 5, 6, 8), seed=42):
     """遍历候选 k, 返回 [(k, silhouette, inertia), ...]。"""
-    return [(k, silhouette(X, kmeans(X, k, seed)[0]), kmeans(X, k, seed)[2])
-            for k in ks]
+    results = []
+    for k in ks:
+        labels, _, inertia = kmeans(X, k, seed)
+        results.append((k, silhouette(X, labels), inertia))
+    return results

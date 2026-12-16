@@ -33,11 +33,14 @@ class LogisticRegression:
         self.w_ = np.zeros((d, self.n_cls_))
         self.b_ = np.zeros(self.n_cls_)
         Y = _onehot(y, self.n_cls_)
+        self.loss_history_ = []
         for _ in range(self.epochs):
             P = _softmax(X @ self.w_ + self.b_)
+            self.loss_history_.append(float(-np.log(P[np.arange(n), y] + 1e-12).mean()
+                                           + 0.5 * self.l2 * (self.w_ ** 2).sum()))
             err = P - Y
             # 权重衰减项保证参数不会无限增长
-            self.w_ -= self.lr * (X.T @ err + self.l2 * self.w_)
+            self.w_ -= self.lr * (X.T @ err / n + self.l2 * self.w_)
             self.b_ -= self.lr * err.mean(axis=0)
         return self
 

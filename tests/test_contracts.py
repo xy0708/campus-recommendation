@@ -1,0 +1,96 @@
+import sys,json,tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/'.deps'),str(ROOT)]
+import numpy as np
+import pytest
+from ml.llm_client import LLMClient
+from ml.recommend import SocialMF
+from ml.supervised import LogisticRegression
+from ml.cluster import kmeans
+from app.service import CampusService
+
+
+def test_mean_gradient_does_not_depend_on_duplicating_dataset():
+    X=np.array([[0.,1.],[1.,0.],[1.,1.],[0.,0.]])
+    y=np.array([0,1,1,0])
+    a=LogisticRegression(epochs=20).fit(X,y)
+    b=LogisticRegression(epochs=20).fit(np.tile(X,(3,1)),np.tile(y,3))
+    assert np.allclose(a.predict_proba(X),b.predict_proba(X))
+    assert a.loss_history_[-1]<a.loss_history_[0]
+
+
+def test_social_regularization_brings_connected_users_closer():
+    R=np.zeros((4,3));W=np.ones((4,4))-np.eye(4)
+    a=SocialMF(epochs=5,alpha=0).fit(R,W)
+    b=SocialMF(epochs=5,alpha=.6).fit(R,W)
+    def energy(m):return sum(np.sum((m.P_[i]-m.P_[j])**2) for i in range(4) for j in range(4))
+    assert energy(b)<energy(a)
+
+
+def test_kmeans_converges_and_objective_is_monotonic():
+    X=np.array([[0,0],[.1,0],[8,8],[8.1,8]])
+    history=[];labels,centers,inertia=kmeans(X,2,history=history)
+    assert len(set(labels))==2
+    assert inertia<.1
+    assert all(b<=a+1e-9 for a,b in zip(history,history[1:]))
+
+
+@pytest.mark.parametrize('raw',[ '{"label":"bad","confidence":0.9,"evidence":"a"}',
+    '{"label":"ad","confidence":true,"evidence":"加微信"}',
+    '{"label":"ad","confidence":1.5,"evidence":"加微信"}',
+    '{"label":"ad","confidence":0.8,"evidence":"不存在"}', '[]'])
+def test_invalid_json_retries_and_visible_fallback(raw):
+    client=LLMClient(backend='deepseek',retries=1)
+    client.chat=lambda *a,**kw:raw
+    r=client.moderate('免费的资料加微信来领取')
+    assert r['source']=='mock' and r['fallback'] and r['attempts']==2
+    assert r['evidence'] in '免费的资料加微信来领取'
+
+
+def test_retry_can_recover_valid_model_json():
+    client=LLMClient(backend='deepseek',retries=1)
+    answers=iter(['oops',json.dumps({'label':'ad','confidence':.9,'evidence':'加微信'})])
+    client.chat=lambda *a,**kw:next(answers)
+    r=client.moderate('资料免费领，加微信')
+    assert r['source']=='deepseek' and not r['fallback'] and r['attempts']==2
+    assert r['evidence_start']==6
+
+
+def test_unread_filter_cache_invalidation_and_persistence(tmp_path):
+    svc=CampusService(ROOT,tmp_path/'state.db',llm=LLMClient(backend='mock'))
+    for uid in list(svc.users)[::17]:
+        i=svc.users[uid]
+        for r in svc.recommend(uid):
+            j=int(r['item_id'][1:])-1
+            assert svc.R[i,j]==0
+            if r['reason_evidence']['type']=='item_similarity':
+                src=int(r['reason_evidence']['source_item_id'][1:])-1
+                assert svc.R[i,src]>0
+        assert svc.recommend(uid)==svc.recommend(uid,optimized=False)
+    svc.recommend('u0001');assert svc.cache
+    blocked=svc.publish('u0001','专业代写作业包过')
+    assert not blocked['published']
+    r=svc.publish('u0001','今晚图书馆自习，有人一起吗')
+    assert r['published'] and not svc.cache
+    assert any(x['item_id'].startswith('p') for x in svc.recommend('u0002'))
+    again=CampusService(ROOT,tmp_path/'state.db',llm=LLMClient(backend='mock'))
+    assert len(again.audits())==2
+    assert len(again.batch(['u0001','u0002']))==2
+    with pytest.raises(ValueError):again.recommend('u0001',-1)
+
+
+def test_http_end_to_end(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    monkeypatch.setattr(main,'service',CampusService(ROOT,tmp_path/'http.db',llm=LLMClient(backend='mock')))
+    with TestClient(main.app) as c:
+        assert c.get('/').status_code==200
+        assert c.post('/api/login',json={'user_id':'u0001'}).status_code==200
+        assert c.get('/api/recommend?user_id=u0001&k=-1').status_code==422
+        assert c.get('/api/recommend?user_id=invalid').status_code==400
+        r=c.post('/api/publish',json={'user_id':'u0001','text':'明天七点在图书馆一起学习'})
+        assert r.json()['published']
+        assert any(x['item_id'].startswith('p') for x in c.get('/api/recommend?user_id=u0002').json())
+        assert c.post('/api/recommend/batch',json={'user_ids':['u0001','u0002']}).status_code==200
+        assert len(c.get('/api/audit').json())==1
