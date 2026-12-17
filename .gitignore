@@ -9,3 +9,7 @@ __pycache__/
 *.key
 runtime/
 runtime_*.log
+
+node_modules/
+*.zip
+交接包/
