@@ -1,0 +1,14 @@
+{
+  "exit_code": 0,
+  "command": "python -m pytest tests -q --disable-warnings",
+  "output": "...........                                                              [100%]\n11 passed, 1 warning in 5.03s\n",
+  "ui_acceptance": [
+    "login",
+    "ad_blocked_deepseek",
+    "normal_published",
+    "new_post_visible_to_other_user",
+    "audit_evidence_offsets",
+    "recommendation_reason_expansion"
+  ],
+  "video": "190 seconds; actual page screenshots and experiment slides; burned subtitles; no voice"
+}

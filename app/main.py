@@ -1,5 +1,5 @@
 """校园社群应用；演示数据用户编号登录，不作为生产身份认证。"""
-import sys
+import sys,os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
@@ -24,7 +24,7 @@ def login(body:dict):
 
 @app.get("/api/recommend")
 def recommend(user_id:str,k:int=Query(10,ge=1,le=50)):
-    return invoke(service.recommend,user_id,k)
+    return invoke(service.recommend,user_id,k,optimized=os.getenv('CAMPUS_SERVING_MODE','optimized')!='baseline')
 
 @app.post("/api/recommend/batch")
 def batch(body:dict):return invoke(service.batch,body.get("user_ids"),body.get("k",10))
