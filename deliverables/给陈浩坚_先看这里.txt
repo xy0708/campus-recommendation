@@ -1,49 +1,48 @@
-# 发给陈浩坚后先做这些
+# 陈浩坚：只负责Git与仓库维护
 
 仓库：https://github.com/xy0708/campus-recommendation
 
-1. 用自己的GitHub账号接受何晨旭的仓库协作邀请。
-2. 安装Python 3.12和Git，先运行“安装依赖.bat”，再运行“启动离线.bat”。
-3. 从GitHub克隆后新建自己的分支，不要把压缩包中的现有代码重新提交一次。
+何晨旭负责代码、实验、报告、PPT和视频。陈浩坚只负责仓库同步、分支维护、材料上传和版本提交，不安排开发或复测。
+
+## 首次操作
+
+接受仓库协作邀请，安装Git，以自己的GitHub账号登录，然后执行：
 
 ```powershell
 git clone https://github.com/xy0708/campus-recommendation.git
 cd campus-recommendation
 git config user.name "陈浩坚"
 git config user.email "你自己的GitHub邮箱"
-git switch -c chen-validation
-python -m pip install -r requirements-dev.txt
-python -m pytest tests -q
+git switch -c chen-repository
 ```
 
-## 实际要做、要提交的内容
+## 每次收到更新
 
-| 任务 | 提交的文件 | 建议提交说明 |
-|---|---|---|
-| 本机安装与运行 | reports/chen_validation/environment.md | 记录本机运行环境 |
-| 分类复测 | reports/chen_validation/classification/ | 记录分类参数复测 |
-| 推荐复测 | reports/chen_validation/recommendation/ | 记录推荐与冷启动复测 |
-| 页面验收 | reports/chen_validation/ui_acceptance.md | 补充四页面验收记录 |
-| 故障检查 | 实际修改的代码和回归测试 | 修复具体问题并补测试 |
-| 材料核对 | 实际改正的报告或文档 | 校对实验表格与原始结果 |
-| 分工更新 | 报告中的分工表 | 更新实际分工与贡献占比 |
+1. 先执行 `git pull --ff-only origin main`。
+2. 对照何晨旭提供的更新文件清单，将新文件放到对应目录。
+3. 执行 `git status` 和 `git diff --stat`，只提交本次真实变动。
+4. 推送自己的分支，在GitHub发起Pull Request，由何晨旭确认合并。
 
-复测记录写清机器、Python版本、命令、种子、实际输出、是否与原结果一致。结果存到自己的目录，不覆盖现有实验。发现问题才修代码，实际完成一个独立任务后提交。
+何晨旭完成的代码或材料，提交时保留作者：
 
 ```powershell
-git add reports/chen_validation/
-git commit -m "记录本机推荐与冷启动复测"
-git push -u origin chen-validation
+git add 本次更新的文件路径
+git commit --author="何晨旭 <2402973764@qq.com>" -m "同步本次项目更新"
+git push -u origin chen-repository
 ```
 
-推送后在GitHub发起Pull Request，让何晨旭检查合并。共同仓库要求两人交错合计至少40次有效提交，目前尚未满足；不要修改时间、冒用账号或重复提交已有文件凑数。
+陈浩坚自己完成的仓库说明、目录清单、版本记录，正常以自己的身份提交即可：
 
-报告当前记录何晨旭完成实现、实验和材料，陈浩坚待复测。完成工作后据实更新分工与占比。不能把现成代码直接署名成自己的开发。
+```powershell
+git add docs/版本记录.md
+git commit -m "更新交付版本记录"
+git push
+```
 
-## 大模型
+已经在仓库里的文件不需要再次提交，没有新改动就不用提交。不修改日期，不重复拆分已有文件凑次数。代为推送不会把原提交作者变成推送人，也不能当作算法开发贡献。
 
-包里没有API密钥。离线模式无需密钥；在线模式运行“启动在线.ps1”，使用自己的国产模型接口。不要把密钥写入任何提交文件。
+## 交付前
 
-## 文件
+确认main是双方认可的版本，仓库材料齐全；检查GitHub上的文件能打开，再创建版本标签。API密钥、个人配置和临时运行目录不得上传。
 
-“提交材料”里是报告PDF、可编辑Word、答辩PPT、带字幕页面演示视频。视频使用真实页面画面及实验结果，不含本人配音；如需本人讲解，可按PPT备注和讲稿重录。
+教师要求两人交错合计至少40次有效提交，目前尚未满足。仅负责上传与维护并不能自动满足这项要求，报告分工按实际仓库维护工作记录。

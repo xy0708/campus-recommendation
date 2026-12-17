@@ -16,7 +16,7 @@ scenes=[('slides/幻灯片1.PNG',15,'校园社群推荐与内容审核平台。�
 ('slides/幻灯片4.PNG',25,'分类搜索24组参数，聚类搜索18组。参数选择使用独立验证集，并补充三随机种子复测。',False),
 ('slides/幻灯片5.PNG',20,'原SocialMF冷启动为0.01，修正后0.03。组合方案并非所有指标都提高。',False),
 ('slides/幻灯片7.PNG',20,'实际HTTP测量：预热100次，再测200次。P95由35.03降至31.86毫秒。',False),
-('slides/幻灯片8.PNG',15,'11项测试通过。所有结果可追溯；队友完成独立复测后，按实际工作提交Git。',False)]
+('slides/幻灯片8.PNG',15,'11项测试通过。所有结果可追溯；队友负责仓库同步、分支维护和版本提交。',False)]
 parts=[];sub=[];clock=0
 for i,(name,seconds,caption,isui) in enumerate(scenes,1):
  im=Image.open(rt/name).convert('RGB')
