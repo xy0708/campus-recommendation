@@ -110,3 +110,34 @@ def test_invalid_user_id_types_return_client_errors(tmp_path, monkeypatch):
         assert client.post('/api/login', json={}).status_code == 400
         assert client.post('/api/login', json={'user_id': 'missing'}).status_code == 404
     assert svc.audits() == []
+
+
+def test_batch_boundaries_and_duplicates(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    svc = CampusService(ROOT, tmp_path/'batch.db', llm=LLMClient(backend='mock'))
+    monkeypatch.setattr(main, 'service', svc)
+    calls = []
+    recommend = svc.recommend
+    def counted(uid, k=10):
+        calls.append(uid)
+        return recommend(uid, k)
+    monkeypatch.setattr(svc, 'recommend', counted)
+    with TestClient(main.app) as client:
+        for ids in [None, [], 'u0001', {}, ['u0001']*101,
+                    ['u0001', []], ['u0001', {}], [None], [True], ['missing']]:
+            assert client.post('/api/recommend/batch', json={'user_ids': ids}).status_code == 400
+        for k in [None, True, 0, 51, 1.5, '10', [], {}]:
+            assert client.post('/api/recommend/batch', json={'user_ids': ['u0001'], 'k': k}).status_code == 400
+        assert calls == []  # Reject the whole request before scoring any user.
+        result = client.post('/api/recommend/batch', json={'user_ids': ['u0002', 'u0003', 'u0002'], 'k': 1})
+        assert result.status_code == 200
+        assert list(result.json()) == ['u0002', 'u0003']
+        assert calls == ['u0002', 'u0003']
+        assert all(len(items) <= 1 for items in result.json().values())
+        assert result.json() == {uid: recommend(uid, 1) for uid in ['u0002', 'u0003']}
+        calls.clear()
+        result = client.post('/api/recommend/batch', json={'user_ids': list(svc.users)[:100], 'k': 50})
+        assert result.status_code == 200 and len(result.json()) == 100
+        assert len(calls) == 100
+        assert all(len(items) <= 50 for items in result.json().values())

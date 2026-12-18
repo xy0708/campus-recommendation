@@ -105,9 +105,12 @@ class CampusService:
     def batch(self, user_ids, k=10):
         if not isinstance(user_ids,list) or not 1 <= len(user_ids) <= 100:
             raise ValueError('1..100 user_ids required')
-        if any(u not in self.users for u in user_ids):
-            raise ValueError('unknown user')
-        return {u:self.recommend(u,k) for u in user_ids}
+        if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= 50:
+            raise ValueError('k must be 1..50')
+        for uid in user_ids:
+            self.validate_user(uid)
+        # Preserve input order while scoring repeated users only once.
+        return {u:self.recommend(u,k) for u in dict.fromkeys(user_ids)}
 
     def publish(self, user_id, text, category='课程资料'):
         self.validate_user(user_id)
