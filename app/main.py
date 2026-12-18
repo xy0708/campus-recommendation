@@ -19,6 +19,8 @@ def index():return (ROOT/"app/static/index.html").read_text(encoding="utf-8")
 @app.post("/api/login")
 def login(body:dict):
     uid=body.get("user_id","")
+    if not isinstance(uid,str) or not uid:
+        raise HTTPException(400,"user_id must be a non-empty string")
     if uid not in service.users:raise HTTPException(404,"用户不存在")
     return {"user_id":uid,"name":"用户"+uid[1:]}
 

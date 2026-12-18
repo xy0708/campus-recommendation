@@ -94,3 +94,19 @@ def test_http_end_to_end(tmp_path,monkeypatch):
         assert any(x['item_id'].startswith('p') for x in c.get('/api/recommend?user_id=u0002').json())
         assert c.post('/api/recommend/batch',json={'user_ids':['u0001','u0002']}).status_code==200
         assert len(c.get('/api/audit').json())==1
+
+
+def test_invalid_user_id_types_return_client_errors(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    svc = CampusService(ROOT, tmp_path/'invalid-users.db', llm=LLMClient(backend='mock'))
+    monkeypatch.setattr(main, 'service', svc)
+    with TestClient(main.app) as client:
+        for uid in [None, True, 1, 1.5, [], {}, '']:
+            assert client.post('/api/login', json={'user_id': uid}).status_code == 400
+            assert client.post('/api/publish', json={'user_id': uid, 'text': '一起去图书馆学习'}).status_code == 400
+            with pytest.raises(ValueError):
+                svc.recommend(uid)
+        assert client.post('/api/login', json={}).status_code == 400
+        assert client.post('/api/login', json={'user_id': 'missing'}).status_code == 404
+    assert svc.audits() == []

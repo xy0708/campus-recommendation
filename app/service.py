@@ -38,9 +38,14 @@ class CampusService:
     def db(self):
         return sqlite3.connect(self.db_path, timeout=10)
 
-    def recommend(self, user_id, k=10, optimized=True):
+    def validate_user(self, user_id):
+        if not isinstance(user_id, str) or not user_id:
+            raise ValueError('user_id must be a non-empty string')
         if user_id not in self.users:
             raise ValueError('unknown user')
+
+    def recommend(self, user_id, k=10, optimized=True):
+        self.validate_user(user_id)
         if isinstance(k, bool) or not isinstance(k, int) or not 1 <= k <= 50:
             raise ValueError('k must be 1..50')
         start = time.perf_counter()
@@ -105,8 +110,7 @@ class CampusService:
         return {u:self.recommend(u,k) for u in user_ids}
 
     def publish(self, user_id, text, category='课程资料'):
-        if user_id not in self.users:
-            raise ValueError('unknown user')
+        self.validate_user(user_id)
         if not isinstance(text,str) or not 4 <= len(text.strip()) <= 2000:
             raise ValueError('text length must be 4..2000')
         if category not in {x['category'] for x in self.items}:
