@@ -1,0 +1,7 @@
+文件,记录数,字段,用途,来源与说明
+data/users.csv,320,"user_id,age,dept,device,group_id,signup_day",用户基础属性与演示账号,教师合成数据；user_id 为 u0001 至 u0320
+data/items.csv,60,"item_id,title,category,owner_id,created_ts",内容信息与类别,教师合成数据；课程资料、社团活动、二手交易、失物招领、讲座信息各 12 条
+data/interactions.csv,5290,"user_id,item_id,ts,hour,device,action,dwell_sec,is_noise",用户与内容的交互明细,教师合成数据；is_noise 仅标记随机抽取的交互，未真正替换为误点，见 docs/修改记录.md
+data/social.csv,971,"src,dst,weight",带权无向社交关系边,教师合成数据；源节点与目标节点构成无向关系
+data/texts.csv,900,"text_id,text,label,label_source",待审核文本及标签,教师合成数据；label 含 normal/ad/abuse/privacy，label_source 仅区分 groupA/groupB，不能据此计算双人独立标注的 Cohen's kappa
+data/context.csv,5290,"user_id,item_id,hour,device,is_weekend",与交互对齐的上下文特征,教师合成数据；现有数据中 is_weekend 实际表示 18 至 23 点的晚间标记，新生成脚本已修正，见 docs/修改记录.md
