@@ -159,3 +159,34 @@ def test_recommendation_results_cannot_mutate_cache(tmp_path):
     cached.append({'item_id': 'fake'})
     assert svc.recommend('u0002') == expected
     assert svc.hits == 2
+
+
+def test_cache_ttl_boundary_and_publish_invalidation(tmp_path, monkeypatch):
+    from app import service as service_module
+    clock = [1000.0]
+    monkeypatch.setattr(service_module.time, 'monotonic', lambda: clock[0])
+    svc = CampusService(ROOT, tmp_path/'ttl.db', llm=LLMClient(backend='mock'), ttl=60)
+    before = svc.recommend('u0002')
+    key = (svc.version, 'u0002', 10)
+    assert svc.cache[key][0] == 1060.0
+    clock[0] = 1059.999
+    assert svc.recommend('u0002') == before and svc.hits == 1
+    clock[0] = 1060.0
+    assert svc.recommend('u0002') == before
+    assert svc.hits == 1 and svc.cache[key][0] == 1120.0
+    assert len(svc.timings['total']) == 2
+
+    version = svc.version
+    rejected = svc.publish('u0001', '专业代写作业包过')
+    assert not rejected['published']
+    assert svc.version == version and key in svc.cache
+    assert svc.recommend('u0002') == before and svc.hits == 2
+
+    approved = svc.publish('u0001', '今晚图书馆自习，有人一起吗')
+    assert approved['published']
+    assert svc.version == version + 1 and not svc.cache
+    after = svc.recommend('u0002')
+    assert any(item['item_id'].startswith('p') for item in after)
+    assert key not in svc.cache
+    assert (svc.version, 'u0002', 10) in svc.cache
+    assert svc.hits == 2
