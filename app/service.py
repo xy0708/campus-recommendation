@@ -3,6 +3,7 @@ import json
 import sqlite3
 import threading
 import time
+from copy import deepcopy
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
@@ -55,7 +56,7 @@ class CampusService:
             if optimized and cached and cached[0] > time.monotonic():
                 self.hits += 1
                 self._record('cache_hit', start)
-                return cached[1]
+                return deepcopy(cached[1])
             i = self.users[user_id]
             t = time.perf_counter()
             scores = self.scores[i].copy() if optimized else self.model.score(self.R)[i].copy()
@@ -94,7 +95,7 @@ class CampusService:
                 if len(self.cache) > 2000:
                     self.cache = {key:self.cache[key]}
             self._record('total', start)
-            return out
+            return deepcopy(out) if optimized else out
 
     def _record(self, name, start):
         values = self.timings[name]

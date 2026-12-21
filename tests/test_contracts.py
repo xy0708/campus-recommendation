@@ -141,3 +141,21 @@ def test_batch_boundaries_and_duplicates(tmp_path, monkeypatch):
         assert result.status_code == 200 and len(result.json()) == 100
         assert len(calls) == 100
         assert all(len(items) <= 50 for items in result.json().values())
+
+
+def test_recommendation_results_cannot_mutate_cache(tmp_path):
+    from copy import deepcopy
+    svc = CampusService(ROOT, tmp_path/'cache-copy.db', llm=LLMClient(backend='mock'))
+    assert svc.publish('u0001', '今晚图书馆自习，有人一起吗')['published']
+    first = svc.recommend('u0002')
+    expected = deepcopy(first)
+    assert first
+    first[0]['title'] = 'changed'
+    first[0]['reason_evidence']['post_id'] = -1
+    first.clear()
+    cached = svc.recommend('u0002')
+    assert cached == expected
+    cached[0]['reason_evidence'].clear()
+    cached.append({'item_id': 'fake'})
+    assert svc.recommend('u0002') == expected
+    assert svc.hits == 2
