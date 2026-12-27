@@ -129,6 +129,10 @@ class CampusService:
             if approved:
                 db.execute('INSERT INTO posts(owner,text,category,created) VALUES(?,?,?,?)',
                            (user_id,text,category,time.time()))
+            # Keep readers locked until storage is committed; failed writes must
+            # not advance the version or discard valid cached recommendations.
+            db.commit()
+            if approved:
                 self.version += 1
                 self.cache.clear()
         return {'audit_id':audit_id, 'audit':result,'published':approved}

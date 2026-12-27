@@ -161,6 +161,53 @@ def test_recommendation_results_cannot_mutate_cache(tmp_path):
     assert svc.hits == 2
 
 
+def test_failed_publish_preserves_version_and_cache(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import sqlite3
+    svc = CampusService(ROOT, tmp_path/'failed-commit.db', llm=LLMClient(backend='mock'))
+    svc.recommend('u0002')
+    previous = dict(svc.cache)
+    real_db = svc.db
+    class FailedCommit:
+        def __init__(self, db): self.db = db
+        def execute(self, *args): return self.db.execute(*args)
+        def commit(self): raise sqlite3.OperationalError('simulated commit failure')
+    @contextmanager
+    def failed_db():
+        with real_db() as db:
+            yield FailedCommit(db)
+    monkeypatch.setattr(svc, 'db', failed_db)
+    with pytest.raises(sqlite3.OperationalError):
+        svc.publish('u0001', '今晚图书馆自习，有人一起吗')
+    assert svc.version == 0 and svc.cache == previous
+    with real_db() as db:
+        assert db.execute('SELECT COUNT(*) FROM posts').fetchone()[0] == 0
+        assert db.execute('SELECT COUNT(*) FROM audits').fetchone()[0] == 0
+
+
+def test_concurrent_publish_and_recommend_keep_cache_consistent(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    svc = CampusService(ROOT, tmp_path/'concurrent.db', llm=LLMClient(backend='mock'))
+    svc.recommend('u0002')
+    barrier = Barrier(6)
+    def work(index):
+        barrier.wait(timeout=10)
+        if index < 3:
+            return svc.publish('u0001', f'今晚图书馆自习，有人一起吗 {index}')
+        return svc.recommend('u0002')
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(work, range(6)))
+    assert all(result['published'] for result in results[:3])
+    assert svc.version == 3
+    assert len(svc.audits()) == 3
+    with svc.db() as db:
+        assert db.execute('SELECT COUNT(*) FROM posts').fetchone()[0] == 3
+    current = svc.recommend('u0002')
+    assert svc.recommend('u0002', optimized=False) == current
+    assert all(key[0] == svc.version for key in svc.cache)
+
+
 def test_cache_ttl_boundary_and_publish_invalidation(tmp_path, monkeypatch):
     from app import service as service_module
     clock = [1000.0]
