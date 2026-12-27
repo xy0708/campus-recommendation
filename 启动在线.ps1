@@ -1,4 +1,9 @@
 Set-Location $PSScriptRoot
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    throw 'Python not found. Install Python 3.10+ and add it to PATH.'
+}
+python run.py --check
+if ($LASTEXITCODE -ne 0) { throw 'Environment check failed. See the message above.' }
 if (Test-Path -LiteralPath "$env:USERPROFILE\.claude\settings.json") {
     python run.py --deepseek
 } else {
