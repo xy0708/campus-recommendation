@@ -5,6 +5,7 @@ import os
 import re
 import time
 import urllib.request
+import urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -17,6 +18,24 @@ PROFILES = {
     'ollama': ('http://127.0.0.1:11434/v1', 'qwen2.5:7b'),
 }
 LABELS = ('normal', 'ad', 'abuse', 'privacy')
+
+
+class MissingAPIKey(ValueError):
+    pass
+
+
+def fallback_message(error):
+    if isinstance(error, MissingAPIKey):
+        return '未配置模型密钥，请设置 LLM_API_KEY；本次使用规则审核。'
+    if isinstance(error, urllib.error.HTTPError):
+        if error.code in (401, 403):
+            return '模型身份验证失败，请检查密钥和访问权限；本次使用规则审核。'
+        if error.code == 429:
+            return '模型服务限流或额度不足，请稍后重试；本次使用规则审核。'
+        return '模型服务返回异常，请稍后重试；本次使用规则审核。'
+    if isinstance(error, (TimeoutError, urllib.error.URLError)):
+        return '模型服务连接失败或超时，请检查网络；本次使用规则审核。'
+    return '模型输出未通过校验；本次使用规则审核。'
 PATTERNS = {'privacy': r'手机号|身份证|家庭住址|钥匙.*配|随便进',
             'ad': r'加微信|代写|刷单|返利|代理|出售.{0,15}答案',
             'abuse': r'脑子有问题|笑死|滚出去|也配|没上过学'}
@@ -61,6 +80,8 @@ class LLMClient:
         self.retries, self.timeout, self.calls = retries, timeout, 0
 
     def chat(self, messages, temperature=0, max_tokens=256):
+        if self.backend in ('deepseek', 'dashscope', 'zhipu') and not self.api_key.strip():
+            raise MissingAPIKey('LLM_API_KEY is required')
         self.calls += 1
         payload = {'model': self.model, 'messages': messages, 'temperature': temperature,
                    'max_tokens': max_tokens, 'response_format': {'type': 'json_object'}}
@@ -95,7 +116,7 @@ class LLMClient:
                      '只输出JSON对象，label取normal/ad/abuse/privacy，confidence是0到1的数值。'
                      '广告、辱骂、泄露隐私对应后三类。evidence必须为支持标签的逐字原文片段；normal为空。'},
                     {'role': 'user', 'content': text}]
-        attempts, error = 0, None
+        attempts, error, notice = 0, None, None
         if self.backend != 'mock':
             for attempt in range(self.retries+1):
                 attempts += 1
@@ -104,11 +125,15 @@ class LLMClient:
                     return self._decorate(obj, text, self.backend, False, attempts)
                 except Exception as exc:
                     error = type(exc).__name__
+                    notice = fallback_message(exc)
+                    if isinstance(exc, MissingAPIKey) or (isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403)):
+                        break
                     messages[0]['content'] += ' 上次输出无效，请检查JSON类型和证据与原文逐字一致。'
                     if attempt < self.retries:
                         time.sleep(.2*(attempt+1))
         result = self._decorate(offline_result(text), text, 'mock', self.backend != 'mock', attempts)
         result['fallback_reason'] = error
+        result['fallback_message'] = notice
         return result
 
     def _decorate(self, obj, text, source, fallback, attempts):

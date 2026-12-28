@@ -471,7 +471,7 @@ async function publish(){
         <div><span>来源</span><strong>${esc(a.source)}</strong></div>
         <div><span>模型</span><strong>${esc(a.model)}</strong></div>
       </div>
-      ${a.fallback?'<p class="warn">在线模型不可用，已降级为规则审核。</p>':''}
+      ${a.fallback?'<p class="warn">'+esc(a.fallback_message || '在线模型不可用，已降级为规则审核。')+'</p>':''}
       <div class="result-evidence">
         <span>证据</span>
         <p>${esc(a.evidence||'无违规证据')}</p>

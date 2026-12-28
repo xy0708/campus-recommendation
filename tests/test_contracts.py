@@ -57,6 +57,41 @@ def test_retry_can_recover_valid_model_json():
     assert r['evidence_start']==6
 
 
+def test_missing_key_skips_network_and_retries(monkeypatch):
+    monkeypatch.delenv('LLM_IMPORT_CLAUDE', raising=False)
+    client = LLMClient(backend='deepseek', api_key=' ')
+    def unexpected(*args, **kwargs):
+        pytest.fail('missing key must not send a network request')
+    monkeypatch.setattr('urllib.request.urlopen', unexpected)
+    result = client.moderate('加微信领取资料')
+    assert result['fallback'] and result['attempts'] == 1
+    assert result['fallback_reason'] == 'MissingAPIKey'
+    assert 'LLM_API_KEY' in result['fallback_message']
+    assert client.calls == 0
+
+
+@pytest.mark.parametrize('status,word,attempts', [(401, '身份验证', 1), (403, '身份验证', 1), (429, '限流', 2), (503, '服务返回异常', 2)])
+def test_online_errors_have_safe_actionable_messages(status, word, attempts, monkeypatch):
+    import urllib.error
+    client = LLMClient(backend='deepseek', retries=1)
+    def fail(*args, **kwargs):
+        raise urllib.error.HTTPError('https://example.invalid/secret', status, 'private-key', {}, None)
+    monkeypatch.setattr(client, 'chat', fail)
+    monkeypatch.setattr('ml.llm_client.time.sleep', lambda _: None)
+    result = client.moderate('加微信领取资料')
+    assert result['fallback'] and result['attempts'] == attempts
+    assert word in result['fallback_message']
+    assert 'private-key' not in json.dumps(result) and 'secret' not in json.dumps(result)
+
+
+def test_online_timeout_shows_network_hint(monkeypatch):
+    client = LLMClient(backend='deepseek', retries=0)
+    def fail(*args, **kwargs): raise TimeoutError('private error')
+    monkeypatch.setattr(client, 'chat', fail)
+    result = client.moderate('一起学习')
+    assert result['fallback'] and '检查网络' in result['fallback_message']
+
+
 def test_unread_filter_cache_invalidation_and_persistence(tmp_path):
     svc=CampusService(ROOT,tmp_path/'state.db',llm=LLMClient(backend='mock'))
     for uid in list(svc.users)[::17]:
