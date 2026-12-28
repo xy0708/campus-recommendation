@@ -1,15 +1,49 @@
+# Python 缓存与虚拟环境
 .deps/
 .venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# 本地环境变量与本机个人配置（.env.example 需要保留）
 .env
 .env.*
 !.env.example
+.claude/
+.vscode/
+.idea/
+
+# 密钥与证书
 *.key
+*.pem
+*.p12
+*.pfx
+*.cer
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+.ssh/
+keys/
+
+# 运行目录与本机数据库
 runtime/
 runtime_*.log
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-journal
+*.sqlite3-journal
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
 
+# 前端与临时打包产物
 node_modules/
 *.zip
 交接包/
