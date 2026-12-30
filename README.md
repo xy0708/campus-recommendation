@@ -58,8 +58,8 @@ python scripts/experiments.py --only llm --live
 
 ## 交付材料
 
-`deliverables/` 包含实验报告PDF和Word、答辩PPT、3分10秒带字幕页面截图讲解视频、讲稿及队友说明。
+`deliverables/` 包含实验报告PDF和Word、答辩PPT、3分10秒带字幕新版界面讲解视频（中文AI配音）、讲稿及队友说明。
 
-补充复测与实际HTTP性能：`python scripts/finish_experiments.py`。队友接手任务见 `docs/队友操作说明.md`，分工按实际工作更新。
+补充复测与实际HTTP性能：`python scripts/finish_experiments.py`。最终分工比例经双方确认：何晨旭 60%，陈浩坚 40%；交接说明见 `docs/队友操作说明.md`。
 
 重建材料：安装 `requirements-artifacts.txt` 和 npm 依赖，运行 `scripts/build_deliverables.py`、`scripts/build_slides.cjs`。视频源画面为实际页面截图，未包含个人密钥。

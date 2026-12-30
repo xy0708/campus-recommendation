@@ -10,7 +10,7 @@
 | `实验报告.docx` | Word | 实验报告可编辑版本，由 `scripts/build_deliverables.py` 生成 |
 | `答辩PPT.pdf` | PDF | 答辩演示文稿的 PDF 版本 |
 | `答辩PPT.pptx` | PowerPoint | 答辩演示文稿可编辑版本，由 `scripts/build_slides.cjs` 生成 |
-| `演示视频_带字幕.mp4` | MP4 | 课程演示视频，时长约 3 分 10 秒，使用页面截图和幻灯片画面，字幕已烧录，已加入中文 AI 配音（按 `汇报讲稿.txt` 生成） |
+| `演示视频_带字幕.mp4` | MP4 | 课程演示视频，时长约 3 分 10 秒，使用新版页面截图和更新后的幻灯片画面，字幕已烧录，已加入中文 AI 配音（按 `汇报讲稿.txt` 生成） |
 | `汇报讲稿.txt` | 文本 | 汇报讲解稿，配合演示视频或现场演示使用 |
 | `演示字幕.srt` | 字幕 | 演示视频对应的字幕文本与时间轴 |
 | `汇报数据.json` | JSON | 从实验结果中整理的汇报取数文件，供 PPT 和讲稿引用 |
@@ -27,13 +27,13 @@
 
 - 生成报告 Word 与 `汇报数据.json`：安装 `requirements-artifacts.txt` 后运行 `python scripts/build_deliverables.py`。
 - 生成答辩 PPT：安装 `package.json` 中的 npm 依赖后运行 `node scripts/build_slides.cjs`。
-- 生成演示视频：使用 `scripts/encode_video.py` 或 `scripts/build_video.py`；这两个脚本生成的是无配音底版，当前视频已于 2026-12-30 另外加入中文 AI 配音。具体画面素材与运行环境以脚本和 `assets/demo/` 为准。
-- 当前演示视频是静态截图版本，且画面早于最新界面调整；最终提交前应重新录制或替换页面画面，保证视频、PPT 和仓库界面一致。
+- 生成演示视频：使用 `scripts/encode_video.py` 或 `scripts/build_video.py`；这两个脚本生成的是无配音底版，当前视频已于 2026-12-31 按新版 UI 重新生成画面并加入中文 AI 配音。具体画面素材与运行环境以脚本和 `assets/demo/` 为准。
+- 当前演示视频为静态截图版本，画面已更新为新版界面，并与 2026-12-31 版 PPT 的页面一致；音频为按 `汇报讲稿.txt` 生成的中文 AI 配音。
 
 ## 提交前检查
 
-- [ ] 报告 PDF 与 Word 内容一致
-- [ ] PPT 的 PDF 与 PPTX 内容一致
-- [ ] 报告、PPT、视频和讲稿中的数字一致，且能对应到 `reports/experiments/` 下的文件
-- [ ] 演示视频与最终页面一致
-- [ ] 材料中没有 API 密钥、个人配置或临时运行目录
+- [x] 报告 PDF 与 Word 内容一致
+- [x] PPT 的 PDF 与 PPTX 内容一致
+- [x] 报告、PPT、视频和讲稿中的数字一致，且能对应到 `reports/experiments/` 下的文件
+- [x] 演示视频与最终页面一致
+- [x] 材料中没有 API 密钥、个人配置或临时运行目录

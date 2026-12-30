@@ -1,16 +1,16 @@
 # 交付文件 SHA-256 校验清单
-# 计算日期：2026-12-30
+# 计算日期：2026-12-31
 # 校验范围：deliverables 下的核心交付材料
 # 重新计算命令示例：
 #   Get-FileHash -Algorithm SHA256 deliverables/文件名
 # 说明：如果报告、PPT、视频或其他交付材料随后更新，本清单必须重新计算并更新后再提交。
-# 本次更新：演示视频已加入中文 AI 配音；其他文件哈希未变化。
+# 本次更新：报告/PPT分工与37项测试；新版UI视频与AI配音；文本交付文件按仓库LF行尾计算。
 
-74d56bd55fcf2c98b795f7f00a8d7cdf33330d9552dd920efe6f062f7b02fdfa  deliverables/实验报告.pdf
-4c22d285bc2b8e30635d137f1ac4620f26f6f8150cb31850835be50f20dd9c3a  deliverables/实验报告.docx
-a41d88c8da665bae959b7456ebbc684922c6023c7924b7a8a28fe5e6db57d20e  deliverables/答辩PPT.pdf
-3a2d0127accfc4b7db62b234fa2414b1e9f48806293c178286f0caa9efd04452  deliverables/答辩PPT.pptx
-0390e9c87eacf3422e11f0aa60b3688eccb97d12c230bf44fbdb6e02fe4c35b0  deliverables/演示视频_带字幕.mp4
-d9f884639a9d2aeac428a0ce3cf10262f3192fff89e62862f60521f4dafd0f02  deliverables/汇报讲稿.txt
-66bdbb58673acb43319a2dff20760b432c1c79a1d8b4f39d5b7d72c3872d2b3e  deliverables/演示字幕.srt
-29137c3ca6a2da9d85c11eb29ba8e538b7c17b24b37022297e75c8f50376cf45  deliverables/汇报数据.json
+c502fdac19e34d9833683b7e2884eb01bb571c2298af031ab7ddb5fe06cf4b20  deliverables/实验报告.pdf
+6e482a9ec1577bdc3117729884d0421f6c06d30e5aca3c0340dcbc25597e0d69  deliverables/实验报告.docx
+379b7c9f7e25e994f3bb744bc9d12abcadb4b21222641918b4781f35392afe26  deliverables/答辩PPT.pdf
+6459b5481200fb9e784c02ff3419cf7b65ee506f08c8974f482c871996774e00  deliverables/答辩PPT.pptx
+fdd86c38b5a4fa9bbb6060e7422f98b5a888128416aaf0b6c033493c7067699d  deliverables/演示视频_带字幕.mp4
+338b57841e14239a04bf05a004d0f3a27b1adffc5cd18fca10829740affd1e5f  deliverables/汇报讲稿.txt
+5a995278826c14569525dbd4796a333abe42ae62597b5b032dd21698cb684479  deliverables/演示字幕.srt
+14525cdaf1957b89ca1383152b1e745220d5c96c1e2f3ef9af45592e901a7f6a  deliverables/汇报数据.json
