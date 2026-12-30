@@ -9,7 +9,7 @@ font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',27)
 small=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',19)
 scenes=[('slides/幻灯片1.PNG',15,'校园社群推荐与内容审核平台。代码、数据、实验结果与运行说明一并交付。',False),
 ('slides/幻灯片2.PNG',15,'本项目保留教师合成数据，包含登录、发布、推荐流和审核记录四个页面。',False),
-('ui_login.jpg',15,'实际页面：使用演示用户编号进入系统。演示默认离线规则审核，在线可切换 DeepSeek。',True),
+('ui_login.jpg',15,'实际页面：使用演示用户编号进入系统。在线审核后端为DeepSeek。',True),
 ('ui_collaborative.jpg',20,'实际页面：推荐排除已读物品，理由列出历史内容及协同相似度。',True),
 ('ui_publish.jpg',20,'实际页面：正常内容通过审核后发布。JSON中保留模型来源和证据索引。',True),
 ('ui_audit.jpg',25,'实际页面：广告被拦截，审核记录保留原文证据。正常内容没有违规片段。',True),

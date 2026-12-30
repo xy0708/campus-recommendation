@@ -4,13 +4,13 @@
 # 重新计算命令示例：
 #   Get-FileHash -Algorithm SHA256 deliverables/文件名
 # 说明：如果报告、PPT、视频或其他交付材料随后更新，本清单必须重新计算并更新后再提交。
-# 本次更新：报告/PPT分工与37项测试；新版UI视频与AI配音；文本交付文件按仓库LF行尾计算。
+# 本次更新：报告/PPT分工与37项测试；新版UI视频（真实DeepSeek在线审核）与AI配音；文本交付文件按仓库LF行尾计算。
 
 c502fdac19e34d9833683b7e2884eb01bb571c2298af031ab7ddb5fe06cf4b20  deliverables/实验报告.pdf
 6e482a9ec1577bdc3117729884d0421f6c06d30e5aca3c0340dcbc25597e0d69  deliverables/实验报告.docx
 379b7c9f7e25e994f3bb744bc9d12abcadb4b21222641918b4781f35392afe26  deliverables/答辩PPT.pdf
 6459b5481200fb9e784c02ff3419cf7b65ee506f08c8974f482c871996774e00  deliverables/答辩PPT.pptx
-fdd86c38b5a4fa9bbb6060e7422f98b5a888128416aaf0b6c033493c7067699d  deliverables/演示视频_带字幕.mp4
+ddea3f4a72fa6fcb169dd8fed36b7dca22103666a5996a63658f8264f71bcaf8  deliverables/演示视频_带字幕.mp4
 338b57841e14239a04bf05a004d0f3a27b1adffc5cd18fca10829740affd1e5f  deliverables/汇报讲稿.txt
-5a995278826c14569525dbd4796a333abe42ae62597b5b032dd21698cb684479  deliverables/演示字幕.srt
+ab7759a3b3e8b72ac493391d0ed1d7555e00829d3fea97d4eb7bebb19b1978b4  deliverables/演示字幕.srt
 14525cdaf1957b89ca1383152b1e745220d5c96c1e2f3ef9af45592e901a7f6a  deliverables/汇报数据.json

@@ -4,13 +4,13 @@
   "output": ".....................................                                                                                  [100%] \n37 passed in 2.93s\n",
   "ui_acceptance": [
     "login",
-    "ad_blocked_offline_rule",
+    "ad_blocked_deepseek",
     "normal_published",
     "new_post_visible_to_other_user",
     "audit_evidence_offsets",
     "recommendation_reason_expansion"
   ],
-  "video": "190 seconds; new UI screenshots and experiment slides; burned subtitles; Chinese AI voice",
+  "video": "190 seconds; new UI screenshots and experiment slides; burned subtitles; Chinese AI voice; online DeepSeek audit display",
   "finalized": "2026-12-31",
-  "model_note": "UI acceptance and video use the default offline rules model; DeepSeek evaluation remains in reports/experiments/llm_evaluation.json."
+  "model_note": "Final UI acceptance and video use the real DeepSeek configuration; DeepSeek evaluation remains in reports/experiments/llm_evaluation.json."
 }

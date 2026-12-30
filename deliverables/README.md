@@ -28,7 +28,7 @@
 - 生成报告 Word 与 `汇报数据.json`：安装 `requirements-artifacts.txt` 后运行 `python scripts/build_deliverables.py`。
 - 生成答辩 PPT：安装 `package.json` 中的 npm 依赖后运行 `node scripts/build_slides.cjs`。
 - 生成演示视频：使用 `scripts/encode_video.py` 或 `scripts/build_video.py`；这两个脚本生成的是无配音底版，当前视频已于 2026-12-31 按新版 UI 重新生成画面并加入中文 AI 配音。具体画面素材与运行环境以脚本和 `assets/demo/` 为准。
-- 当前演示视频为静态截图版本，画面已更新为新版界面，并与 2026-12-31 版 PPT 的页面一致；音频为按 `汇报讲稿.txt` 生成的中文 AI 配音。
+- 当前演示视频为静态截图版本，画面已更新为新版界面，并与 2026-12-31 版 PPT 的页面一致；审核展示使用真实 DeepSeek 在线模型，音频为按 `汇报讲稿.txt` 生成的中文 AI 配音。
 
 ## 提交前检查
 
