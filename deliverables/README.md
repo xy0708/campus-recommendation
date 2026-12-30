@@ -10,27 +10,25 @@
 | `实验报告.docx` | Word | 实验报告可编辑版本，由 `scripts/build_deliverables.py` 生成 |
 | `答辩PPT.pdf` | PDF | 答辩演示文稿的 PDF 版本 |
 | `答辩PPT.pptx` | PowerPoint | 答辩演示文稿可编辑版本，由 `scripts/build_slides.cjs` 生成 |
-| `演示视频_带字幕.mp4` | MP4 | 课程演示视频，时长约 3 分 10 秒，使用页面截图和幻灯片画面，字幕已烧录，当前无配音 |
+| `演示视频_带字幕.mp4` | MP4 | 课程演示视频，时长约 3 分 10 秒，使用页面截图和幻灯片画面，字幕已烧录，已加入中文 AI 配音（按 `汇报讲稿.txt` 生成） |
 | `汇报讲稿.txt` | 文本 | 汇报讲解稿，配合演示视频或现场演示使用 |
 | `演示字幕.srt` | 字幕 | 演示视频对应的字幕文本与时间轴 |
 | `汇报数据.json` | JSON | 从实验结果中整理的汇报取数文件，供 PPT 和讲稿引用 |
 | `两人各20次提交计划.txt` | 文本 | 两人后续提交安排，内容与 `docs/两人各20次提交计划.md` 对应 |
 | `给陈浩坚_先看这里.txt` | 文本 | 陈浩坚的 Git 与仓库维护分工说明，内容与 `docs/队友操作说明.md` 对应 |
 
-仓库根目录的 `提交清单.txt` 也列出了需要提交的主要材料。
-
 ## 材料之间的关系
 
 - `实验报告`、`答辩PPT` 和 `汇报讲稿` 中的数字来自 `reports/experiments/*.json`，整理后的取数在 `汇报数据.json`。
-- 演示视频当前使用 `assets/demo/01.png` 至 `10.png` 与 `assets/demo/durations.json` 组织画面；对应的字幕文本在 `演示字幕.srt`。
+- 演示视频当前使用 `assets/demo/01.png` 至 `10.png` 与 `assets/demo/durations.json` 组织画面；画面内嵌字幕的文本在 `演示字幕.srt`。配音按 `汇报讲稿.txt` 生成。
 - 如果前端界面或实验结果发生更新，需要同步更新演示视频、PPT 以及报告中的截图和数字，避免材料和仓库版本不一致。
 
 ## 重建入口
 
 - 生成报告 Word 与 `汇报数据.json`：安装 `requirements-artifacts.txt` 后运行 `python scripts/build_deliverables.py`。
 - 生成答辩 PPT：安装 `package.json` 中的 npm 依赖后运行 `node scripts/build_slides.cjs`。
-- 生成演示视频：使用 `scripts/encode_video.py` 或 `scripts/build_video.py`；具体画面素材与运行环境以脚本和 `assets/demo/` 为准。
-- 当前演示视频是静态截图版本，且早于最新界面调整；最终提交前应重新录制或替换页面画面，保证视频、PPT 和仓库界面一致。
+- 生成演示视频：使用 `scripts/encode_video.py` 或 `scripts/build_video.py`；这两个脚本生成的是无配音底版，当前视频已于 2026-12-30 另外加入中文 AI 配音。具体画面素材与运行环境以脚本和 `assets/demo/` 为准。
+- 当前演示视频是静态截图版本，且画面早于最新界面调整；最终提交前应重新录制或替换页面画面，保证视频、PPT 和仓库界面一致。
 
 ## 提交前检查
 

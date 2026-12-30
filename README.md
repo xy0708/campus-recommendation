@@ -8,10 +8,11 @@ Python 3.12。
 
 ```powershell
 python -m pip install -r requirements-dev.txt
+python run.py --check
 python run.py
 ```
 
-访问 http://127.0.0.1:8000 ，演示用户为 `u0001` 至 `u0320`。默认离线规则审核。
+访问 http://127.0.0.1:8000 ，演示用户为 `u0001` 至 `u0320`。默认离线规则审核。8000 端口被占用时，可用 `python run.py --port 8001`，或设置环境变量 `CAMPUS_PORT`。`--check` 只检查 Python 版本和依赖，不启动服务。
 
 本机已配置官方DeepSeek的Claude客户端时，可复用配置：
 
