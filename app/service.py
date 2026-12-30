@@ -117,7 +117,7 @@ class CampusService:
         self.validate_user(user_id)
         if not isinstance(text,str) or not 4 <= len(text.strip()) <= 2000:
             raise ValueError('text length must be 4..2000')
-        if category not in {x['category'] for x in self.items}:
+        if not isinstance(category, str) or category not in {x['category'] for x in self.items}:
             raise ValueError('unknown category')
         text = text.strip()
         result = self.llm.moderate(text)

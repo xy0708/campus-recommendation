@@ -29,3 +29,16 @@ def test_demo_flow(tmp_path, monkeypatch):
             assert feed[0]["algorithm"] == "approved_recent" and feed[0]["title"] == ok
             assert bad not in [item["title"] for item in feed]
         assert [row["id"] for row in client.get("/api/audit").json()] == ids[::-1]
+
+
+def test_invalid_category_does_not_write_audit(tmp_path, monkeypatch):
+    service = CampusService(main.ROOT, tmp_path / "category.db", llm=LLMClient(backend="mock"))
+    monkeypatch.setattr(main, "service", service)
+    with TestClient(main.app) as client:
+        for category in [[], {}, None, 1, "未定义分类"]:
+            payload = {"user_id": "u0100", "text": "今晚图书馆自习", "category": category}
+            response = client.post("/api/publish", json=payload)
+            assert response.status_code == 400
+            assert response.json()["detail"] == "unknown category"
+        assert client.get("/api/audit").json() == []
+        assert service.version == 0
